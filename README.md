@@ -85,3 +85,181 @@ WHERE department_name = 'Producción'
 | Visualización |
 |---|
 | Indicador KPI acompañado de un gráfico de barras del Índice de Adopción Operativa de SAP S/4HANA (IAOS) por mes para el área de Producción. |
+# Tablero de Priorización
+
+## Causa
+
+| Causa |
+|---|
+| Capacitación insuficiente poco práctica para el personal operativo. |
+
+---
+
+## Fase DT de origen
+
+| Fase DT origen (E/D/I) |
+|---|
+| E / Empatizar |
+
+---
+
+## Insight de empatía
+
+| Insight de empatía |
+|---|
+| Los operarios sienten frustración e inseguridad porque no reciben capacitación práctica ni acompañamiento suficiente para utilizar el nuevo ERP con confianza. |
+
+---
+
+## Supuesto central
+
+| Supuesto central |
+|---|
+| Si al personal se le brinda capacitación práctica sobre SAP S/4HANA, entonces obtendrá mayor adopción del sistema por parte del personal operativo. |
+
+---
+
+## Pregunta analítica
+
+| Pregunta analítica |
+|---|
+| ¿La capacitación práctica sobre SAP S/4HANA incrementa la adopción del sistema por parte del personal operativo? |
+
+---
+
+## Variables
+
+| Variable | Tipo |
+|---|---|
+| employee_id | Control |
+| department_name | Segmento |
+| job_role | Segmento |
+| training_hours_practical | Explicativa |
+| training_score | Explicativa |
+| training_completion_status | Explicativa |
+| sap_error_count | Outcome |
+
+---
+
+## Cálculo / Transformación
+
+| Proceso |
+|---|
+| Filtrar registros donde **department_name = 'Producción'**. |
+| Filtrar registros donde **training_completion_status = 'Completado'**. |
+| Eliminar registros duplicados utilizando **employee_id**. |
+| Clasificar colaboradores con **erp_adoption_score ≥ 80**. |
+| Contar colaboradores con adopción satisfactoria. |
+| Contar el total de colaboradores capacitados. |
+| Calcular el Índice de Adopción Operativa de SAP S/4HANA (IAOS). |
+
+---
+
+## Métrica
+
+| **Nombre del indicador** | Fórmula |
+|---|---|
+| **Índice de Adopción Operativa de SAP S/4HANA (IAOS)** | Ver bloque de fórmula. |
+
+### Fórmula matemática
+
+```text
+IAOS = (Colaboradores que adoptaron SAP S/4HANA
+        / Total de colaboradores capacitados) × 100
+```
+
+---
+
+## Periodo de medición
+
+| Periodo |
+|---|
+| Mensual durante los primeros seis meses posteriores a la implementación de SAP S/4HANA. |
+
+---
+
+## Resultado esperado
+
+| Patrón esperado | **Condición de refutación** |
+|---|---|
+| **Mayor o igual a ≥ 85 %** | **Menor o igual a ≤ 60 %** |
+
+---
+
+## Valor esperado para el usuario
+
+| Valor esperado |
+|---|
+| El personal operativo utilizará SAP S/4HANA reduciendo errores en la ejecución de los procesos productivos. |
+
+---
+
+## Riesgo si el supuesto es falso
+
+| Riesgo |
+|---|
+| La organización perderá recursos económicos y credibilidad durante el proceso de implementación de SAP S/4HANA. |
+
+---
+
+## Acción si confirma
+
+| Acción |
+|---|
+| Establecer como política que ningún colaborador operativo inicie actividades en SAP S/4HANA sin haber completado y aprobado la capacitación práctica. |
+
+---
+
+## Acción si refuta
+
+| Acción |
+|---|
+| Implementar inmediatamente un plan de comunicación y acompañamiento operativo para el personal de producción, incluyendo reuniones semanales de seguimiento, asignación de usuarios líderes por turno y soporte en sitio durante el uso de SAP S/4HANA. |
+
+---
+
+## Experimento Analítico Mínimo
+
+| Consulta | Visualización |
+|---|---|
+| Ver bloque SQL. | Gráfico de barras del IAOS mensual para el área de Producción. |
+
+### Consulta SQL
+
+```sql
+SELECT
+    employee_id,
+    department_name,
+    job_role,
+    training_hours_practical,
+    training_score,
+    training_completion_status,
+    sap_error_count,
+    erp_adoption_score
+FROM sap_training
+WHERE department_name = 'Producción'
+  AND training_completion_status = 'Completado';
+```
+
+### Cálculo del Indicador
+
+```sql
+SELECT
+    COUNT(
+        CASE
+            WHEN erp_adoption_score >= 80 THEN employee_id
+        END
+    ) * 100.0 /
+    COUNT(employee_id) AS iaos
+FROM sap_training
+WHERE department_name = 'Producción'
+  AND training_completion_status = 'Completado';
+```
+
+---
+
+## Estado
+
+| Estado (V/A/R) |
+|---|
+| V (Pendiente de validación). |
